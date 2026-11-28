@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar Menu</title>
+<style>
+:root{
+  --bg:#141b2d; --side:#1f2a44; --item:#2c3855; --text:#e8ecf5; --muted:#8a96b2;
+  --accent:#4f8cff; --card:#1b2640;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#111827;border-bottom:1px solid #243049}
+.topbar button{background:none;border:0;color:var(--text);cursor:pointer;padding:8px;border-radius:8px}
+.topbar button:focus-visible,.menu a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.topbar svg{width:26px;height:26px;display:block}
+.account{font-weight:600;color:var(--muted)}
+.sidebar{position:fixed;top:64px;bottom:0;left:0;width:280px;background:var(--side);padding:20px 16px;overflow-y:auto;transform:translateX(-100%);transition:transform .25s ease;z-index:20}
+.sidebar.open{transform:none}
+.overlay{position:fixed;inset:64px 0 0 0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.overlay.show{opacity:1;pointer-events:auto}
+.label{font-size:.8rem;font-weight:600;letter-spacing:.06em;color:var(--muted);margin:4px 8px 14px}
+.menu{list-style:none;padding:0}
+.menu a{display:flex;align-items:center;gap:14px;padding:12px;border-radius:8px;color:var(--text);text-decoration:none;font-size:1.05rem;cursor:pointer}
+.menu a:hover,.menu a.active,.has-sub.open>a{background:var(--item)}
+.menu .ico{width:24px;height:24px;flex:none}
+.menu .arrow{margin-left:auto;width:16px;height:16px;transition:transform .2s}
+.has-sub.open>a .arrow{transform:rotate(90deg)}
+.sub{list-style:none;padding:0 0 0 38px;max-height:0;overflow:hidden;transition:max-height .25s ease}
+.sub a{font-size:.95rem;color:var(--muted);padding:9px 12px}
+.sub a:hover{color:var(--text)}
+main{padding:24px 18px}
+.card{background:var(--card);border-radius:12px;padding:20px;max-width:560px}
+.card h1{font-size:1.2rem;margin-bottom:8px}
+.card p{color:var(--muted);line-height:1.6}
+@media(min-width:900px){
+  .sidebar{transform:none}
+  .overlay{display:none}
+  main{margin-left:280px;padding:32px}
+  #toggle{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="toggle" aria-label="Buka menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <span class="account">Account</span>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<nav class="sidebar" id="sidebar" aria-label="Menu utama">
+  <div class="label">MAIN MENU</div>
+  <ul class="menu">
+    <li>
+      <a href="#dashboard" class="active">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>
+        Dashboard
+      </a>
+    </li>
+
+    <li class="has-sub">
+      <a role="button" tabindex="0" aria-expanded="false">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>
+        Voucher
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </a>
+      <ul class="sub">
+        <li><a href="#voucher-list">Daftar voucher</a></li>
+        <li><a href="#voucher-new">Buat voucher</a></li>
+      </ul>
+    </li>
+
+    <li class="has-sub">
+      <a role="button" tabindex="0" aria-expanded="false">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 19c0-3 3-5 6-5s6 2 6 5zM15 14c3 0 7 1 7 5h-6c0-2-.5-3.6-1-5z"/></svg>
+        Langganan
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </a>
+      <ul class="sub">
+        <li><a href="#pelanggan">Pelanggan</a></li>
+        <li><a href="#paket">Paket</a></li>
+      </ul>
+    </li>
+
+    <li class="has-sub">
+      <a role="button" tabindex="0" aria-expanded="false">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2zm1 3.5 4 1.3v10.7l-4-1.3z"/></svg>
+        Map
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </a>
+      <ul class="sub">
+        <li><a href="#lokasi">Lokasi pelanggan</a></li>
+        <li><a href="#perangkat">Perangkat</a></li>
+      </ul>
+    </li>
+
+    <li>
+      <a href="#tiket">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zm4 3v6h10V9z"/></svg>
+        Tiket
+      </a>
+    </li>
+
+    <li class="has-sub">
+      <a role="button" tabindex="0" aria-expanded="false">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5h20v14H2zm2 3h16V7H4zm2 4v2h5v-2zm0 3v1h8v-1z"/></svg>
+        Billing
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </a>
+      <ul class="sub">
+        <li><a href="#invoice">Invoice</a></li>
+        <li><a href="#pembayaran">Pembayaran</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+<main>
+  <div class="card">
+    <h1>Dashboard</h1>
+    <p>Ganti isi bagian ini dengan konten halamanmu. Menu di samping bisa dibuka-tutup, dan submenu terbuka saat diklik.</p>
+  </div>
+</main>
+
+<script>
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const toggle  = document.getElementById('toggle');
+
+function setSidebar(open){
+  sidebar.classList.toggle('open', open);
+  overlay.classList.toggle('show', open);
+  toggle.setAttribute('aria-expanded', open);
+}
+toggle.addEventListener('click', () => setSidebar(!sidebar.classList.contains('open')));
+overlay.addEventListener('click', () => setSidebar(false));
+
+// Submenu: satu terbuka dalam satu waktu
+document.querySelectorAll('.has-sub > a').forEach(link => {
+  const open = () => {
+    const li = link.parentElement;
+    const willOpen = !li.classList.contains('open');
+    document.querySelectorAll('.has-sub').forEach(o => {
+      o.classList.remove('open');
+      o.querySelector('.sub').style.maxHeight = null;
+      o.querySelector('a').setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      li.classList.add('open');
+      const sub = li.querySelector('.sub');
+      sub.style.maxHeight = sub.scrollHeight + 'px';
+      link.setAttribute('aria-expanded', 'true');
+    }
+  };
+  link.addEventListener('click', open);
+  link.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+  });
+});
+
+// Tandai menu aktif
+document.querySelectorAll('.menu a[href^="#"]').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('.menu a.active').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    if (window.innerWidth < 900) setSidebar(false);
+  });
+});
+</script>
+</body>
+</html>
